@@ -1,0 +1,3 @@
+tf_state_bucket        = "tfstate-aws-oidc-ecr-deploy-<YOUR_ACCOUNT_ID>"
+github_repo_sub_prefix = "repo:<YOUR_GITHUB_SUB_PREFIX>"
+aws_region             = "your region of choice"
