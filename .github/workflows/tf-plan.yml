@@ -19,7 +19,7 @@ permissions:
 
 defaults:
   run:
-    working-directory: terraform
+    working-directory: terraform/infra
 
 env:
   TF_IN_AUTOMATION: "true"
