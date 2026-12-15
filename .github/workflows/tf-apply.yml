@@ -1,0 +1,64 @@
+name: Terraform apply
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "terraform/**"
+      - "!terraform/bootstrap/**"
+      - ".github/workflows/tf-apply.yml"
+
+concurrency:
+  group: terraform-apply-production
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: read
+
+defaults:
+  run:
+    working-directory: terraform/infra
+
+env:
+  TF_IN_AUTOMATION: "true"
+  TF_VAR_aws_region: ${{ vars.AWS_REGION }}
+  TF_VAR_tf_state_bucket: ${{ vars.TF_STATE_BUCKET }}
+  TF_VAR_repo_sub_prefix: ${{ vars.REPO_SUB_PREFIX }}
+
+jobs:
+  apply:
+    name: Apply changes
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Terraform
+        uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: "1.15.8"
+
+      - name: Configure AWS Credentials (Deploy Role via OIDC)
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ vars.TF_APPLY_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+          mask-aws-account-id: true
+
+      - name: Check Terraform Formatting
+        run: terraform fmt -check -recursive
+
+      - name: Terraform Init (S3 Backend)
+        run: terraform init -backend-config="bucket=${{ vars.TF_STATE_BUCKET }}"
+
+      - name: Terraform validate
+        run: terraform validate
+
+      - name: Create Terraform plan
+        run: terraform plan -out=tfplan -no-color -lock-timeout=3m
+
+      - name: Apply Terraform plan
+        run: terraform apply -no-color -lock-timeout=3m tfplan
