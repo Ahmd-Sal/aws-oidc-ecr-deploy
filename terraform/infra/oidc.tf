@@ -28,7 +28,7 @@ data "aws_iam_policy_document" "github_plan_trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["${var.github_repo_sub_prefix}:pull_request"]
+      values   = ["${var.repo_sub_prefix}:pull_request"]
     }
   }
 }
@@ -96,7 +96,7 @@ data "aws_iam_policy_document" "github_deploy_trust" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["${var.github_repo_sub_prefix}:ref:refs/heads/main"]
+      values   = ["${var.repo_sub_prefix}:ref:refs/heads/main"]
     }
   }
 }

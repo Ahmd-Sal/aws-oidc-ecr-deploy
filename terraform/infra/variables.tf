@@ -14,7 +14,7 @@ variable "tf_state_bucket" {
   type        = string
 }
 
-variable "github_repo_sub_prefix" {
+variable "repo_sub_prefix" {
   description = "GitHub OIDC subject prefix (e.g., repo:owner/repo or repo:owner@id/repo@id)"
   type        = string
 }
