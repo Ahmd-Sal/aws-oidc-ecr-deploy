@@ -23,18 +23,20 @@ resource "aws_security_group" "sg" {
   }
 }
 
-resource "aws_vpc_security_group_ingress_rule" "alb_https" {
+resource "aws_vpc_security_group_ingress_rule" "alb_http" {
   security_group_id = aws_security_group.sg["alb"].id
   cidr_ipv4         = aws_vpc.main.cidr_block
-  from_port         = 443
-  to_port           = 443
+  from_port         = 80
+  to_port           = 80
   ip_protocol       = "tcp"
 }
 
-resource "aws_vpc_security_group_egress_rule" "alb_https" {
-  security_group_id = aws_security_group.sg["alb"].id
-  cidr_ipv4         = "0.0.0.0/0"
-  ip_protocol       = "-1" # semantically equivalent to all ports/protocols
+resource "aws_vpc_security_group_egress_rule" "alb_to_ecs" {
+  security_group_id            = aws_security_group.sg["alb"].id
+  referenced_security_group_id = aws_security_group.sg["ecs"].id
+  from_port                    = var.app_port
+  to_port                      = var.app_port
+  ip_protocol                  = "tcp"
 }
 
 resource "aws_vpc_security_group_ingress_rule" "ecs_from_alb" {
@@ -45,7 +47,7 @@ resource "aws_vpc_security_group_ingress_rule" "ecs_from_alb" {
   ip_protocol                  = "tcp"
 }
 
-resource "aws_vpc_security_group_egress_rule" "ecs_egress" {
+resource "aws_vpc_security_group_egress_rule" "ecs_egress_all" {
   security_group_id = aws_security_group.sg["ecs"].id
   cidr_ipv4         = "0.0.0.0/0"
   ip_protocol       = "-1"
