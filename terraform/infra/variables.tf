@@ -18,3 +18,15 @@ variable "repo_sub_prefix" {
   description = "GitHub OIDC subject prefix (e.g., repo:owner/repo or repo:owner@id/repo@id)"
   type        = string
 }
+
+variable "app_port" {
+  description = "Application port"
+  type        = number
+  default     = 8080
+}
+
+variable "db_port" {
+  description = "RDS Postgres port"
+  type        = number
+  default     = 5432
+}
