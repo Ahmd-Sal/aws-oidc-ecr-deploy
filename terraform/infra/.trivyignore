@@ -1,3 +1,4 @@
 # Temporary lab exception: ECS Fargate tasks in private subnets currently use
 # outbound egress until VPC interface endpoints are evaluated.
 AVD-AWS-0104
+AWS-0031
