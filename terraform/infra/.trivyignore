@@ -2,3 +2,5 @@
 # outbound egress until VPC interface endpoints are evaluated.
 AVD-AWS-0104
 AWS-0031
+AWS-0054
+AWS-0053
