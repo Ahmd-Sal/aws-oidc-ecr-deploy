@@ -16,6 +16,11 @@ locals {
       cidr = cidrsubnet("10.0.0.0/16", 8, idx + 10)
     }
   }
+  db_subnets = {
+    for idx, az in local.azs : az => {
+      cidr = cidrsubnet("10.0.0.0/16", 8, idx + 20)
+    }
+  }
 }
 
 resource "aws_vpc" "main" {
@@ -129,6 +134,34 @@ resource "aws_route_table_association" "private" {
 
   subnet_id      = each.value.id
   route_table_id = aws_route_table.private[each.key].id
+}
+
+resource "aws_subnet" "db" {
+  for_each = local.db_subnets
+
+  vpc_id                  = aws_vpc.main.id
+  availability_zone       = each.key
+  cidr_block              = each.value.cidr
+  map_public_ip_on_launch = false
+
+  tags = {
+    Name = "${var.project_name}-db-${each.key}"
+  }
+}
+
+resource "aws_route_table" "db" {
+  vpc_id = aws_vpc.main.id
+
+  tags = {
+    Name = "${var.project_name}-db-rt"
+  }
+}
+
+resource "aws_route_table_association" "db" {
+  for_each = aws_subnet.db
+
+  subnet_id      = each.value.id
+  route_table_id = aws_route_table.db.id
 }
 
 resource "aws_vpc_endpoint" "s3" {
